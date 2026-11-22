@@ -15,15 +15,15 @@ class IC_DMFishingMinigame_Functions
 		currInstanceId := g_SF.Memory.ReadInstanceID()
 		if (this.PreviousInstanceId == "" || currInstanceId == "" || this.PreviousInstanceId != currInstanceId)
 		{
-        	g_SF.Memory.OpenProcessReader()
+			g_SF.Memory.OpenProcessReader()
 			this.PreviousInstanceId := g_SF.Memory.ReadInstanceID()
 		}
 
 		madeNewMemObj := false
-        if (!IsObject(g_SF.Memory.GameManager.game.gameInstances.StatHandler.DSpec1SlotId)) {
-            g_SF.Memory.GameManager.game.gameInstances.StatHandler.DSpec1SlotId := New GameObjectStructure(g_SF.Memory.GameManager.game.gameInstances.StatHandler,"Int", [0x280])
+		if (!IsObject(g_SF.Memory.GameManager.game.gameInstances.StatHandler.DSpec1SlotId)) {
+			g_SF.Memory.GameManager.game.gameInstances.StatHandler.DSpec1SlotId := New GameObjectStructure(g_SF.Memory.GameManager.game.gameInstances.StatHandler,"Int", [0x280])
 			madeNewMemObj := true
-        }
+		}
 
 		if (!IsObject(g_SF.Memory.game.gameInstances.ActiveCampaignData.currentRules.ForceUseHeroesInfo.heroIds)) {
 			g_SF.Memory.GameManager.game.gameInstances.ActiveCampaignData.currentRules.ForceUseHeroesInfo := New GameObjectStructure(g_SF.Memory.GameManager.game.gameInstances.ActiveCampaignData.currentRules,"Int", [0x120])
@@ -32,7 +32,7 @@ class IC_DMFishingMinigame_Functions
 			madeNewMemObj := true
 		}
 		if (madeNewMemObj)
-            g_SF.Memory.GameManager.game.gameInstances.ResetCollections()
+			g_SF.Memory.GameManager.game.gameInstances.ResetCollections()
 	}
 
 	DeterminePossibleSeats()
@@ -42,6 +42,7 @@ class IC_DMFishingMinigame_Functions
 		local availableBySeat := {}
 		local possibleSeats := {}
 		local hasUnavailableSeat := false
+		local dmSeat := this.ReadDMSpecialGuest("", 0)
 		
 		this.CheckInstanceId()
 
@@ -89,7 +90,9 @@ class IC_DMFishingMinigame_Functions
 			if (A_Index == 6)
 				continue
 			seat := A_Index
-			if (forcedSeats[seat])
+			if (seat == dmSeat) ; If DM has already picked this seat - clearly it's possible.
+				possibleSeats[seat] := true
+			else if (forcedSeats[seat])
 				possibleSeats[seat] := false
 			else if (hasUnavailableSeat)
 				possibleSeats[seat] := availableBySeat[seat] == 0
@@ -99,14 +102,15 @@ class IC_DMFishingMinigame_Functions
 		return possibleSeats
 	}
 
-    ReadDMSpecialGuest(DMFM_status := "Reading DM's seat.", DMFM_timeout := 5000)
-    {
+	ReadDMSpecialGuest(DMFM_status := "Reading DM's seat.", DMFM_timeout := 5000)
+	{
 		local currSeat, startTime, elapsed
 
-        if (this.IsGameClosed())
+		if (this.IsGameClosed())
 			return
 
-		IC_DMFishingMinigame_Component.UpdateMainStatus(DMFM_status)
+		if (DMFM_status != "")
+			IC_DMFishingMinigame_Component.UpdateMainStatus(DMFM_status)
 		
 		this.CheckInstanceId()
 
@@ -115,8 +119,9 @@ class IC_DMFishingMinigame_Functions
 		loop
 		{
 			currSeat := g_SF.Memory.GameManager.game.gameInstances[g_SF.Memory.GameInstance].StatHandler.DSpec1SlotId.Read()
-			if (IC_DMFishingMinigame_Component.IsNumber(currSeat) && currSeat >= 1 && currSeat <= 12 && currSeat != 6) {
-				IC_DMFishingMinigame_Component.UpdateMainStatus("DM's seat is " . currSeat . ".")
+			if (DMFM_timeout <= 0 || (IC_DMFishingMinigame_Component.IsNumber(currSeat) && currSeat >= 1 && currSeat <= 12 && currSeat != 6)) {
+				if (DMFM_timeout > 0)
+					IC_DMFishingMinigame_Component.UpdateMainStatus("DM's seat is " . currSeat . ".")
 				return currSeat
 			}
 			IC_DMFishingMinigame_Component.UpdateMainStatus(DMFM_status . " Timeout: " . Round((DMFM_timeout - elapsed)/1000, 3) . "s.")
@@ -125,8 +130,8 @@ class IC_DMFishingMinigame_Functions
 			if (elapsed >= DMFM_timeout)
 				break
 		}
-        return currSeat
-    }
+		return currSeat
+	}
 
 	ReadVariantForcedChampionIds()
 	{
@@ -382,15 +387,12 @@ class IC_DMFishingMinigame_Functions
 
 	GetCoordinates(coordType)
 	{
-		local offsetX := 0
-		local offsetY := 0
-		local actualX := 0
-		local actualY := 0
+		local width, height
 		if (g_DMFishingMinigame.Settings["coordMode"] == "Custom")
 			return [g_DMFishingMinigame.Settings[coordType "X"], g_DMFishingMinigame.Settings[coordType "Y"]]
 
-		local width := g_DMFishingMinigame.GameWidth
-		local height := g_DMFishingMinigame.GameHeight
+		width := g_DMFishingMinigame.GameWidth
+		height := g_DMFishingMinigame.GameHeight
 		switch (coordType)
 		{
 			case "c_comp":

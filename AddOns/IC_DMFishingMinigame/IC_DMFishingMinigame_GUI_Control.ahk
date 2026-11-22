@@ -9,44 +9,44 @@ class IC_DMFishingMinigame_GUI_Control
 
 	__new(controlId, controlType := "", options := "", text := "")
 	{
-        global
-        this.controlID := controlID
+		global
+		this.controlID := controlID
 		if controlType in GroupBox
 			GUIFunctions.UseThemeTextColor("HeaderTextColor", 700)
-        else if controlType in ComboBox,DropDownList,Edit,ListBox
-            GUIFunctions.UseThemeTextColor("InputBoxTextColor")
-        else if controlType in ListView
-            GUIFunctions.UseThemeTextColor("TableTextColor")
+		else if controlType in ComboBox,DropDownList,Edit,ListBox
+			GUIFunctions.UseThemeTextColor("InputBoxTextColor")
+		else if controlType in ListView
+			GUIFunctions.UseThemeTextColor("TableTextColor")
 		else
 			GUIFunctions.UseThemeTextColor("DefaultTextColor")
-        options .= " v" . controlID
+		options .= " v" . controlID
 		if (InStr(options, "Hidden"))
 			this.hidden := true
 		if (InStr(options, "Disabled"))
 			this.disabled := true
-        Gui, ICScriptHub:Add, %controlType%, %options%, % text
-        if controlType in ListView
-            GUIFunctions.UseThemeListViewBackgroundColor(controlID)
-        GUIFunctions.UseThemeTextColor("DefaultTextColor")
+		Gui, ICScriptHub:Add, %controlType%, %options%, % text
+		if controlType in ListView
+			GUIFunctions.UseThemeListViewBackgroundColor(controlID)
+		GUIFunctions.UseThemeTextColor("DefaultTextColor")
 	}
 
-    Show()
-    {
+	Show()
+	{
 		if (!this.hidden)
 			return
-        controlId := this.controlID
-        GuiControl, ICScriptHub:Show, %controlId%
-        this.Hidden := false
-    }
+		controlId := this.controlID
+		GuiControl, ICScriptHub:Show, %controlId%
+		this.Hidden := false
+	}
 
-    Hide()
-    {
+	Hide()
+	{
 		if (this.hidden)
 			return
-        controlId := this.controlID
-        GuiControl, ICScriptHub:Hide, %controlId%
-        this.Hidden := true
-    }
+		controlId := this.controlID
+		GuiControl, ICScriptHub:Hide, %controlId%
+		this.Hidden := true
+	}
 
 	Enable()
 	{

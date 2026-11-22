@@ -1,3 +1,6 @@
+22  November 2026 - v0.2.3
+ - Fixed a bug where the script would show a seat that DM has already picked as impossible.
+ - Standardising spaces vs tabs indentation to tabs.
 14 September 2026 - v0.2.2
  - Improving impossible seat detection to account for forced champions.
  - Adding the option to fish regardless of whether you have chosen an impossible acceptable seat or not. Just-in-case the script is wrong.

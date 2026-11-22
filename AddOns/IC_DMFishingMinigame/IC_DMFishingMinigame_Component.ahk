@@ -33,15 +33,29 @@ class IC_DMFishingMinigame_Component
 	
 	DMFishingMinigame()
 	{
-        g_SF.Hwnd := WinExist("ahk_exe " . g_userSettings[ "ExeName"])
+		g_SF.Hwnd := WinExist("ahk_exe " . g_userSettings[ "ExeName"])
 		currInstanceId := g_SF.Memory.ReadInstanceID()
 		if (this.PreviousInstanceId == "" || currInstanceId == "" || this.PreviousInstanceId != currInstanceId)
 		{
-        	g_SF.Memory.OpenProcessReader()
+			g_SF.Memory.OpenProcessReader()
 			this.PreviousInstanceId := g_SF.Memory.ReadInstanceID()
 		}
 
-		this.PossibleSeats := IC_DMFishingMinigame_Functions.DeterminePossibleSeats()
+		if (IC_DMFishingMinigame_Functions.IsGameClosed())
+		{
+			this.UpdateMainStatus("The game is off - cannot proceed.")
+			this.StopFishing()
+			return
+		}
+		if (!g_SF.Memory.ReadHeroIsOwned(99))
+		{
+			this.UpdateMainStatus("Dungeon Master isn't owned - cannot proceed.")
+			this.StopFishing()
+			return
+		}
+
+		this.CurrSeat := IC_DMFishingMinigame_Functions.ReadDMSpecialGuest()
+		this.PossibleSeats := IC_DMFishingMinigame_Functions.DeterminePossibleSeats(this.CurrSeat)
 		if (this.PossibleSeats == "")
 		{
 			this.UpdateMainStatus("Couldn't read which seats DM can choose. Stopping.")
@@ -72,18 +86,6 @@ class IC_DMFishingMinigame_Component
 
 		this.TotalResets := 0
 		this.UpdateMainStatus("Start.")
-		if (IC_DMFishingMinigame_Functions.IsGameClosed())
-		{
-			this.UpdateMainStatus("The game is off - cannot proceed. Stopping.")
-			this.StopFishing()
-			return
-		}
-		if (!g_SF.Memory.ReadHeroIsOwned(99))
-		{
-			this.UpdateMainStatus("Dungeon Master isn't owned. Stopping.")
-			this.StopFishing()
-			return
-		}
 		this.GameWidth := g_SF.Memory.ReadScreenWidth()
 		this.GameHeight := g_SF.Memory.ReadScreenHeight()
 		if (this.GameWidth == "" || !this.IsNumber(this.GameWidth) || this.GameHeight == "" || !this.IsNumber(this.GameHeight))
@@ -440,5 +442,5 @@ Hotkey, ^+F3, DMFM_StopFishingBooks
 
 DMFM_StopFishingBooks()
 {
-    g_DMFishingMinigame.StopFishing()
+	g_DMFishingMinigame.StopFishing()
 }

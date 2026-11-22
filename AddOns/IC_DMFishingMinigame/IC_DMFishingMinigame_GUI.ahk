@@ -43,7 +43,7 @@ DMFM_ReadNow()
 
 DMFM_TestButton()
 {
-    msglog := A_LineFile . "\..\logTheStuff.txt"
+	msglog := A_LineFile . "\..\logTheStuff.txt"
 	msgmsg := ""
 
 	file := FileOpen(msglog, "w")
