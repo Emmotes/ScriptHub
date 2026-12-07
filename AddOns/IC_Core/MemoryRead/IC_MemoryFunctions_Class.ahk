@@ -715,6 +715,20 @@ class IC_MemoryFunctions_Class
     ReadWelcomeBackActive(){
         return this.GameManager.game.gameInstances[this.GameInstance].Screen.uiController.notificationManager.notificationDisplay.welcomeBackNotification.Active.Read()
     }
+    
+    ; a method to check if a `PrettyMessageBox` with the text `Error: Reset Failed!` exists
+    DoesModronResetFailureDialogueExist()
+    {
+        size := this.DialogManager.dialogs.size.Read()
+        ; sanity check size
+        if (size < 1 || size > 1000)
+            return false
+        ; Modron reset error will always* be last.
+        if (this.DialogManager.dialogs[size - 1].text.lastSetText.Read() == "Error: Reset failed!")
+            return true
+        return false
+        ; * For variable values of always.
+    }
 
     ;======================
     ; Retrieving Formations

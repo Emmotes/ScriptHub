@@ -63,7 +63,7 @@ class IC_SharedFunctions_Class extends SH_SharedFunctions
     ; returns this class's version information (string)
     GetVersion()
     {
-        return "v3.2.0, 2026-05-29"
+        return "v3.2.1, 2026-12-07"
     }
 
     ;Takes input of first and second sets of eight byte int64s that make up a quad in memory. Obviously will not work if quad value exceeds double max.
@@ -460,7 +460,7 @@ class IC_SharedFunctions_Class extends SH_SharedFunctions
         Returns:
         bool - true if completed successfully; returns false if reset does not occur within 75s
     */
-    WaitForModronReset( timeout := 75000)
+    WaitForModronReset( timeout := 60000)
     {
         StartTime := A_TickCount
         ElapsedTime := 0

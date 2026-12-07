@@ -110,7 +110,7 @@ class IC_BrivSharedFunctions_Class
         Returns:
         bool - true if completed successfully; returns false if reset does not occur within 75s
     */
-    WaitForModronReset( timeout := 75000)
+    WaitForModronReset( timeout := 60000)
     {
         StartTime := A_TickCount
         ElapsedTime := 0
@@ -126,6 +126,8 @@ class IC_BrivSharedFunctions_Class
         while (this.Memory.ReadResetting() AND ElapsedTime < timeout)
         {
             ElapsedTime := A_TickCount - StartTime
+            if (g_SF.Memory.DoesModronResetFailureDialogueExist())
+                return false
             Sleep, 20
         }
         g_SharedData.LoopString := "Loading z1..."

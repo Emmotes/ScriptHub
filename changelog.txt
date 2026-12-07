@@ -1,3 +1,7 @@
+December 7, 2026
+	- Adding a check for modron reset failure dialogue during the modron reset checking - and having it immediately detect stuck if it finds it.
+	- Changing default modron reset timeouts from 75s to 60s.
+
 November 15, 2026
 	- What idiot wrote this code? Fixed a bafflingly stupid decision from my previous plan. The script will check github
 	  for the latest versions because of course checking locally is utterly pointless.

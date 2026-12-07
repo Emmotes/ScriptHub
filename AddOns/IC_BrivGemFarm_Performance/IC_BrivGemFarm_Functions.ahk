@@ -871,8 +871,7 @@ class IC_BrivGemFarm_Class
     {
         global g_ScriptHubComs
         g_SharedData.LoopString := "Modron Reset Check"
-        modronResetTimeout := 75000
-        if (!g_SF.WaitForModronReset(modronResetTimeout))
+        if (!g_SF.WaitForModronReset())
             g_SF.CheckifStuck(True)
         else
         {
