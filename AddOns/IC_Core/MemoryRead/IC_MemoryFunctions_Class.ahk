@@ -70,7 +70,7 @@ class IC_MemoryFunctions_Class
 
     ;Updates installed after the date of this script may result in the pointer addresses no longer being accurate.
     GetVersion(){
-        return "v2.7.0, 2026-05-29"
+        return "v2.7.1, 2026-12-07"
     }
 
     GetPointersVersion(){
